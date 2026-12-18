@@ -1,0 +1,11 @@
+node_modules/
+# player names and win tallies (created by the server)
+stats.json
+stats-*.json
+*.log
+.DS_Store
+# local backups and notes
+.backup-*/
+HANDOFF.md
+# a separate project that lives in this folder
+claudeimpactlabATX/

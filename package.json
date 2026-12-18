@@ -1,0 +1,16 @@
+{
+  "name": "dropzone",
+  "version": "1.0.0",
+  "description": "50-player 3D battle royale for the phone browser",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "three": "^0.187.0",
+    "ws": "^8.23.2"
+  }
+}

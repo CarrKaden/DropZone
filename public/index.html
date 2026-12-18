@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Drop Zone">
+<meta name="theme-color" content="#1b2a1b">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Drop Zone</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" hidden></canvas>
+<canvas id="c"></canvas>
+<div id="safe"></div>
+
+<div id="hud" hidden>
+  <div id="slots">
+    <button id="slot0" class="slot" data-key="1"></button>
+    <button id="slot1" class="slot" data-key="2"></button>
+  </div>
+  <div id="actions">
+    <button id="btnChat" class="act" data-key="C">💬<small>chat</small></button>
+    <button id="btnHeal" class="act" data-key="H"></button>
+    <button id="btnSmoke" class="act" data-key="T"></button>
+    <button id="btnReload" class="act" data-key="R">RELOAD</button>
+    <button id="btnFrag" class="act" data-key="G"></button>
+    <button id="btnMap" class="act" data-key="M">🗺️<small>map</small></button>
+  </div>
+  <div id="ctx">
+    <button id="btnJump" class="cbtn big2" data-key="Space" hidden>JUMP</button>
+    <button id="btnExit" class="cbtn" data-key="V" hidden></button>
+    <button id="btnRevive" class="cbtn revive" data-key="X" hidden></button>
+    <button id="btnEnter" class="cbtn" data-key="V" hidden></button>
+    <button id="btnPick" class="cbtn" data-key="E" hidden></button>
+    <button id="btnDoor" class="cbtn" data-key="F" hidden></button>
+  </div>
+  <div id="chatMenu" hidden></div>
+  <button id="btnFire" class="fire"><span>◎</span>FIRE</button>
+  <button id="btnFireL" class="fire left"><span>◎</span>FIRE</button>
+  <button id="btnSpec" class="pill" hidden>Next player ▶<kbd class="pc-only">Tab</kbd></button>
+  <div id="pcHint" class="pc-only"><kbd>F1</kbd> controls · <kbd>M</kbd> map · <kbd>right-click</kbd> look ahead</div>
+</div>
+
+<div id="help" class="overlay" hidden>
+  <div class="card help">
+    <h2>Controls</h2>
+    <div class="keys">
+      <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><span>Move · steer parachute and buggy</span>
+      <div><kbd>Mouse</kbd></div><span>Aim (the camera leans toward it)</span>
+      <div><kbd>Left click</kbd></div><span>Shoot (hold for automatic)</span>
+      <div><kbd>Right click</kbd></div><span>Hold to look further ahead</span>
+      <div><kbd>Wheel</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>Q</kbd></div><span>Switch weapon</span>
+      <div><kbd>R</kbd></div><span>Reload</span>
+      <div><kbd>E</kbd></div><span>Take the gun on the ground</span>
+      <div><kbd>H</kbd></div><span>Heal (bandage or medkit)</span>
+      <div><kbd>G</kbd> <kbd>T</kbd></div><span>Throw frag / smoke where you aim</span>
+      <div><kbd>F</kbd></div><span>Open or close a door</span>
+      <div><kbd>V</kbd></div><span>Drive, ride or get out of a buggy</span>
+      <div><kbd>X</kbd></div><span>Revive your partner</span>
+      <div><kbd>Space</kbd></div><span>Jump from the plane</span>
+      <div><kbd>M</kbd></div><span>Big map (click it to ping)</span>
+      <div><kbd>Z</kbd></div><span>Ping where the mouse points</span>
+      <div><kbd>C</kbd> then <kbd>1</kbd>–<kbd>8</kbd></div><span>Quick chat</span>
+      <div><kbd>Tab</kbd></div><span>Next player when spectating</span>
+      <div><kbd>Enter</kbd></div><span>Start the match (host, in the lobby)</span>
+      <div><kbd>F1</kbd> <kbd>?</kbd> <kbd>Esc</kbd></div><span>Show / hide this help</span>
+    </div>
+    <p class="tip">Click anywhere or press <kbd>Esc</kbd> to close.</p>
+  </div>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="card">
+    <h1>DROP<span>ZONE</span></h1>
+    <p class="sub">3D battle royale · last ones standing</p>
+    <div id="joinBox">
+      <input id="name" maxlength="12" placeholder="Your name" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button id="play" class="big">Play</button>
+    </div>
+    <div id="lobbyBox" hidden>
+      <div id="plist"></div>
+      <div id="lookRow">
+        <canvas id="lookPrev" width="120" height="120"></canvas>
+        <div class="lookCtl">
+          <div id="swatches"></div>
+          <div class="pair">
+            <div class="row"><span>Hat</span><button id="hatPrev" class="sm">◀</button><b id="hatName" class="nm"></b><button id="hatNext" class="sm">▶</button></div>
+            <div class="row"><span>Pack</span><button id="bagPrev" class="sm">◀</button><b id="bagName" class="nm"></b><button id="bagNext" class="sm">▶</button></div>
+          </div>
+        </div>
+      </div>
+      <div id="hostOpts">
+        <div class="row"><span>Players</span><button id="botsMinus" class="sm">−</button><b id="botsVal">50</b><button id="botsPlus" class="sm">+</button><small id="botsNote" class="note"></small></div>
+        <div class="row"><span>Bot skill</span><button id="diff_easy" class="tog">Easy</button><button id="diff_normal" class="tog">Normal</button><button id="diff_hard" class="tog">Hard</button></div>
+        <div class="row"><span>Mode</span><button id="modeTeam" class="tog">Duo vs bots</button><button id="modeFfa" class="tog">Free-for-all</button></div>
+        <div class="row wrap"><span>Map</span><button id="biome_random" class="tog">🎲 Random</button><button id="biome_forest" class="tog">🌲 Forest</button><button id="biome_desert" class="tog">🏜️ Desert</button><button id="biome_snow" class="tog">❄️ Snow</button><button id="biome_autumn" class="tog">🍂 Autumn</button></div>
+        <button id="start" class="big">Start match</button>
+      </div>
+      <p id="waitMsg">Waiting for the host to start…</p>
+    </div>
+    <p class="tip touch-only">Left thumb moves · right thumb aims (push far to shoot) or hold <b>FIRE</b> to auto-aim. Tap the minimap to ping.<br>
+      iPhone: Share → <b>Add to Home Screen</b> for fullscreen. Play sideways.</p>
+    <p class="tip pc-only"><b>WASD</b> move · <b>mouse</b> aim · <b>click</b> shoot · <b>wheel</b> switch weapon · <b>Enter</b> start (host)<br>
+      <button id="helpBtn" class="linkbtn">⌨️ All controls (F1)</button> · <b>F11</b> for fullscreen</p>
+  </div>
+</div>
+
+<div id="banner" hidden></div>
+<div id="status"></div>
+
+<script src="shared.js"></script>
+<script src="art.js"></script>
+<script type="module" src="world3d.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
